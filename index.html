@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test audio · Wham! – Last Christmas (10 sek.)</title>
+<style>
+  body{
+    background:#5a150e;color:#f4e8da;font-family:system-ui,sans-serif;
+    padding:24px 14px;text-align:center;max-width:600px;margin:0 auto;
+  }
+  button{
+    font:inherit;cursor:pointer;border:0;border-radius:6px;
+    padding:10px 18px;margin:4px;
+  }
+  .play{background:#2f5d3a;color:#fff;border:2px solid #c9a24a}
+  .stop{background:#efe1cc;color:#4a1510;border:2px solid #b32a1e}
+  .box{
+    background:#f4e8da;color:#4a1510;border:3px solid #b32a1e;
+    border-radius:10px;padding:20px;margin-top:18px;text-align:left;
+  }
+  .cd{font-weight:800;font-size:20px;color:#b32a1e;margin-left:8px}
+  .st{
+    margin-top:12px;padding:10px;background:#fff7ec;
+    border:1px solid #bba68b;font-size:15px;
+  }
+  .yt-box{
+    margin-top:14px;width:280px;height:158px;
+    background:#111;border-radius:6px;overflow:hidden;
+  }
+  .yt-box iframe{width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+
+<h1>Test audio · Wham! – Last Christmas</h1>
+
+<div class="box">
+  <div><strong>Testinė daina:</strong> Wham! – Last Christmas (startas: 17s, trukmė: 10s)</div>
+
+  <div style="margin-top:12px">
+    <button class="play" type="button" id="playBtn">▶ Groti 10 sek.</button>
+    <button class="stop" type="button" id="stopBtn">■ Stabdyti</button>
+    <span class="cd" id="cd">10s</span>
+  </div>
+
+  <div class="st" id="st">Būsena: kraunamas YouTube IFrame grotuvas...</div>
+
+  <div class="yt-box">
+    <div id="ytPlayer"></div>
+  </div>
+</div>
+
+<script>
+const TEST_AUDIO = {
+  ytId: "E8gmARGvPlI",
+  startSeconds: 17,
+  durationSeconds: 10
+};
+
+let player = null;
+let isReady = false;
+let stopTimeout = null;
+let tickInterval = null;
+
+function setStatus(msg) {
+  document.getElementById("st").textContent = "Būsena: " + msg;
+}
+
+function clearTimers() {
+  clearTimeout(stopTimeout);
+  clearInterval(tickInterval);
+  stopTimeout = null;
+  tickInterval = null;
+}
+
+function stopTestAudio(msg = "Sustabdyta.") {
+  clearTimers();
+  document.getElementById("cd").textContent = TEST_AUDIO.durationSeconds + "s";
+  if (isReady && player && typeof player.stopVideo === "function") {
+    try { player.stopVideo(); } catch (_) {}
+  }
+  setStatus(msg);
+}
+
+function startCountdown(sec) {
+  clearTimers();
+  let left = sec;
+  document.getElementById("cd").textContent = left + "s";
+
+  tickInterval = setInterval(() => {
+    left -= 1;
+    if (left >= 0) document.getElementById("cd").textContent = left + "s";
+  }, 1000);
+
+  stopTimeout = setTimeout(() => {
+    stopTestAudio("10 sek. baigėsi – grojimas automatiškai sustabdytas.");
+  }, sec * 1000);
+}
+
+const apiScript = document.createElement("script");
+apiScript.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(apiScript);
+
+window.onYouTubeIframeAPIReady = function() {
+  player = new YT.Player("ytPlayer", {
+    width: "280",
+    height: "158",
+    videoId: TEST_AUDIO.ytId,
+    playerVars: {
+      start: TEST_AUDIO.startSeconds,
+      rel: 0,
+      playsinline: 1
+    },
+    events: {
+      onReady: () => {
+        isReady = true;
+        setStatus("Paruošta. Paspausk „Groti 10 sek.“.");
+      },
+      onStateChange: (ev) => {
+        if (ev.data === YT.PlayerState.PLAYING) {
+          startCountdown(TEST_AUDIO.durationSeconds);
+          setStatus("Groja 10 sek. priedainio ištrauka...");
+        } else if (ev.data === YT.PlayerState.ENDED) {
+          stopTestAudio("Įrašas baigėsi.");
+        }
+      },
+      onError: (ev) => {
+        clearTimers();
+        setStatus("YouTube grotuvo klaida (" + ev.data + ").");
+      }
+    }
+  });
+};
+
+document.getElementById("playBtn").addEventListener("click", () => {
+  if (!isReady || !player) {
+    setStatus("Grotuvas dar neparuoštas.");
+    return;
+  }
+  clearTimers();
+  setStatus("Paleidžiama nuo " + TEST_AUDIO.startSeconds + "s...");
+  player.loadVideoById({
+    videoId: TEST_AUDIO.ytId,
+    startSeconds: TEST_AUDIO.startSeconds
+  });
+});
+
+document.getElementById("stopBtn").addEventListener("click", () => {
+  stopTestAudio("Sustabdyta rankiniu būdu.");
+});
+</script>
+</body>
+</html>
