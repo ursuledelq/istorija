@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test audio · Wham! – Last Christmas (10 sek.)</title>
+<title>Test audio (be video) · Wham! – Last Christmas</title>
 <style>
   body{
     background:#5a150e;color:#f4e8da;font-family:system-ui,sans-serif;
@@ -24,19 +24,24 @@
     margin-top:12px;padding:10px;background:#fff7ec;
     border:1px solid #bba68b;font-size:15px;
   }
-  .yt-box{
-    margin-top:14px;width:280px;height:158px;
-    background:#111;border-radius:6px;overflow:hidden;
+  /* Video paslėptas vizualiai, bet lieka 1x1px, kad grojimas veiktų */
+  .yt-hidden{
+    position:fixed;
+    left:-9999px;
+    top:0;
+    width:1px;
+    height:1px;
+    opacity:0.01;
+    pointer-events:none;
   }
-  .yt-box iframe{width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
 
-<h1>Test audio · Wham! – Last Christmas</h1>
+<h1>Atspėk dainą (tik garsas)</h1>
 
 <div class="box">
-  <div><strong>Testinė daina:</strong> Wham! – Last Christmas (startas: 17s, trukmė: 10s)</div>
+  <div><strong>Muzikos ištrauka:</strong> 10 sek. (video nesimato)</div>
 
   <div style="margin-top:12px">
     <button class="play" type="button" id="playBtn">▶ Groti 10 sek.</button>
@@ -44,12 +49,10 @@
     <span class="cd" id="cd">10s</span>
   </div>
 
-  <div class="st" id="st">Būsena: kraunamas YouTube IFrame grotuvas...</div>
-
-  <div class="yt-box">
-    <div id="ytPlayer"></div>
-  </div>
+  <div class="st" id="st">Būsena: kraunamas garso grotuvas...</div>
 </div>
+
+<div class="yt-hidden"><div id="ytPlayer"></div></div>
 
 <script>
 const TEST_AUDIO = {
@@ -94,7 +97,7 @@ function startCountdown(sec) {
   }, 1000);
 
   stopTimeout = setTimeout(() => {
-    stopTestAudio("10 sek. baigėsi – grojimas automatiškai sustabdytas.");
+    stopTestAudio("10 sek. baigėsi – garsas automatiškai sustabdytas.");
   }, sec * 1000);
 }
 
@@ -104,8 +107,8 @@ document.head.appendChild(apiScript);
 
 window.onYouTubeIframeAPIReady = function() {
   player = new YT.Player("ytPlayer", {
-    width: "280",
-    height: "158",
+    width: "1",
+    height: "1",
     videoId: TEST_AUDIO.ytId,
     playerVars: {
       start: TEST_AUDIO.startSeconds,
@@ -127,7 +130,7 @@ window.onYouTubeIframeAPIReady = function() {
       },
       onError: (ev) => {
         clearTimers();
-        setStatus("YouTube grotuvo klaida (" + ev.data + ").");
+        setStatus("Grotuvo klaida (" + ev.data + ").");
       }
     }
   });
